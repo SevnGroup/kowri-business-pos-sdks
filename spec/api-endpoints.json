@@ -1,0 +1,174 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Kowri WebPOS API Endpoints",
+  "description": "Normalized API endpoint contracts for V1 and V2",
+  "baseUrls": {
+    "live": "https://posapi.kowri.app",
+    "uat": "https://kbposapi.mykowri.com"
+  },
+  "versions": {
+    "v1": {
+      "basePath": "/webpos",
+      "auth": {
+        "type": "credentials",
+        "bodyFields": ["appReference", "secret"],
+        "header": "appId"
+      }
+    },
+    "v2": {
+      "basePath": "/webpos/v2",
+      "auth": {
+        "type": "apiKey",
+        "headers": ["X-API-Key", "X-Signature", "X-Request-Timestamp"],
+        "signature": "HMAC-SHA256(secret, timestamp + ':' + requestBody)"
+      },
+      "removedBodyParams": ["discount", "discountAmount", "taxAmount", "shipping", "invoiceAmount", "grandTotal", "chargeTotal"]
+    }
+  },
+  "endpoints": [
+    {
+      "id": "listPayOptions",
+      "path": "/listPayOptions",
+      "method": "POST",
+      "description": "List payment options (mobile money, card, bank) mapped to the merchant",
+      "request": {
+        "required": ["requestId", "appReference", "secret"],
+        "fields": {
+          "requestId": { "type": "string", "description": "Unique request identifier" },
+          "appReference": { "type": "string", "description": "Merchant API APP Reference" },
+          "secret": { "type": "string", "description": "Merchant API APP Secret" }
+        }
+      },
+      "response": {
+        "success": true,
+        "result": "array of PayOption"
+      }
+    },
+    {
+      "id": "createInvoice",
+      "path": "/createInvoice",
+      "method": "POST",
+      "description": "Create an order/invoice for payment collection",
+      "request": {
+        "required": ["requestId", "appReference", "secret", "merchantOrderId", "currency"],
+        "fields": {
+          "requestId": { "type": "string" },
+          "appReference": { "type": "string" },
+          "secret": { "type": "string" },
+          "merchantOrderId": { "type": "string", "description": "Order ID from merchant" },
+          "reference": { "type": "string", "description": "Customer reference with biller" },
+          "currency": { "type": "string", "description": "Currency code e.g. GHS" },
+          "amount": { "type": "number", "description": "For invoice without items" },
+          "trustedNum": { "type": "string", "description": "Skip debit auth for this number" },
+          "invoiceItems": {
+            "type": "array",
+            "items": {
+              "code": "string",
+              "name": "string",
+              "description": "string",
+              "imgUrl": "string",
+              "unitPrice": "number",
+              "quantity": "number",
+              "subTotal": "number"
+            }
+          },
+          "metadata": {
+            "type": "array",
+            "items": { "key": "string", "value": "string" },
+            "description": "e.g. webhookUrl for per-request callback"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "invoiceNum": "string",
+          "checkoutUrl": "string",
+          "merchantOrderId": "string",
+          "status": "OPEN",
+          "grandTotal": "string",
+          "callbackUrl": "string"
+        }
+      }
+    },
+    {
+      "id": "getInvoiceSummary",
+      "path": "/getInvoiceSummary",
+      "method": "POST",
+      "request": {
+        "required": ["requestId", "appReference", "secret"],
+        "oneOf": ["invoiceNum", "merchantOrderId"]
+      }
+    },
+    {
+      "id": "getInvoice",
+      "path": "/getInvoice",
+      "method": "POST"
+    },
+    {
+      "id": "cancelInvoice",
+      "path": "/cancelInvoice",
+      "method": "POST"
+    },
+    {
+      "id": "processPayment",
+      "path": "/processPayment",
+      "method": "POST",
+      "description": "Trigger payment on existing OPEN invoice",
+      "request": {
+        "required": ["requestId", "appReference", "secret", "invoiceNum", "transactionId", "provider", "walletRef", "customerName", "customerMobile"],
+        "fields": {
+          "provider": { "type": "string", "enum": ["MTN_MONEY", "VODAFONE_CASH", "AIRTELTIGO_MONEY", "CARD", "SLYDEPAY", "STANBIC_BANK"] },
+          "walletRef": { "type": "string", "description": "Empty for CARD" }
+        }
+      },
+      "response": {
+        "result": {
+          "status": "PENDING",
+          "redirectUrl": "string (optional, for CARD/3DS)",
+          "reference": "string (for debit auth websocket)"
+        }
+      }
+    },
+    {
+      "id": "payNow",
+      "path": "/payNow",
+      "method": "POST",
+      "description": "Create invoice + send payment request in one call",
+      "request": {
+        "required": ["requestId", "appReference", "secret", "amount", "currency", "reference", "transactionId", "provider", "walletRef", "customerName", "customerMobile"],
+        "fields": {
+          "provider": { "type": "string" },
+          "walletRef": { "type": "string", "description": "Empty for CARD" },
+          "customerSegment": { "type": "string" }
+        }
+      },
+      "response": {
+        "result": {
+          "status": "PENDING",
+          "walletTransId": "string",
+          "redirectUrl": "string (for CARD/3DS/VBV)",
+          "reference": "string (for debit auth topic)"
+        }
+      }
+    },
+    {
+      "id": "checkPaymentStatus",
+      "path": "/checkPaymentStatus",
+      "method": "POST",
+      "description": "Poll payment status (rate-limited, use exponential backoff)",
+      "request": {
+        "required": ["requestId", "appReference", "secret", "transactionId"]
+      },
+      "response": {
+        "result": {
+          "transactionId": "string",
+          "status": "string",
+          "success": "boolean",
+          "amount": "string",
+          "orderId": "string",
+          "receiptNo": "string"
+        }
+      }
+    }
+  ]
+}

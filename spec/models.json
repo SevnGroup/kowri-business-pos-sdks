@@ -1,0 +1,41 @@
+{
+  "title": "Kowri API Shared Models",
+  "PayOption": {
+    "name": "string",
+    "description": "string",
+    "logo": "string",
+    "maxAmount": "number",
+    "minAmount": "number",
+    "walletRef": "string",
+    "refRegex": "string",
+    "type": "MOBILE_MONEY | BANK | CARD",
+    "provider": "string",
+    "preAuthNotice": "string",
+    "authNotice": "string"
+  },
+  "InvoiceResult": {
+    "serviceCode": "string",
+    "invoiceNum": "string",
+    "merchantOrderId": "string",
+    "currency": "string",
+    "itemCount": "number",
+    "invoiceAmount": "string",
+    "fees": "string",
+    "grandTotal": "string",
+    "status": "OPEN | CANCELLED | ...",
+    "callbackUrl": "string",
+    "checkoutUrl": "string"
+  },
+  "ApiResponse": {
+    "requestId": "string",
+    "success": "boolean",
+    "statusCode": "string",
+    "statusMessage": "string",
+    "result": "object"
+  },
+  "pollingPolicy": {
+    "maxBackoffSeconds": 300,
+    "initialDelaySeconds": 30,
+    "recommendation": "Exponential backoff for checkPaymentStatus"
+  }
+}

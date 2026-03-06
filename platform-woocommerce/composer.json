@@ -1,0 +1,13 @@
+{
+    "name": "kowri/woocommerce-gateway",
+    "description": "Kowri POS gateway for WooCommerce",
+    "require": {
+        "kowri/pos-sdk-php": "*"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../sdk-php"
+        }
+    ]
+}

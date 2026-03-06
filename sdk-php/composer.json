@@ -1,0 +1,15 @@
+{
+    "name": "kowri/pos-sdk-php",
+    "description": "Kowri WebPOS SDK for PHP",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.0",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kowri\\POS\\": "src/"
+        }
+    }
+}

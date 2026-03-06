@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Kowri WebSocket Topics",
+  "connection": {
+    "endpoint": "{host}/pos-push",
+    "protocol": "SockJS + STOMP"
+  },
+  "topics": [
+    {
+      "id": "debitAuthorization",
+      "topic": "/queue/authorization/<reference>",
+      "referenceSource": "result.reference from processPayment or payNow when debit not authorized",
+      "payload": {
+        "authorize": "boolean",
+        "reference": "string"
+      }
+    },
+    {
+      "id": "fundsCollectionAndServiceDelivery",
+      "topic": "/queue/order/<invoiceNum>",
+      "description": "Funds collection and service delivery updates - primary status subscription",
+      "payload": {
+        "amount": "string",
+        "currency": "string",
+        "transactionId": "string",
+        "serviceCode": "string",
+        "status": "string",
+        "success": "boolean",
+        "receiptNo": "string",
+        "orderId": "string",
+        "comment": "string",
+        "callbackUrl": "string"
+      }
+    }
+  ]
+}

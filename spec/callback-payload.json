@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Kowri Payment Callback Payload",
+  "description": "Server-to-server callback structure; supports future HMAC-SHA256 verification",
+  "configuration": {
+    "methods": [
+      "Pre-configured URL (operations team)",
+      "Per-request webhookUrl in metadata"
+    ],
+    "webhookUrlPriority": "Per-request overrides pre-configured",
+    "httpMethod": "POST",
+    "contentType": "application/json"
+  },
+  "signature": {
+    "futureSupport": "HMAC-SHA256 signatures scheduled",
+    "modes": ["strict", "permissive"],
+    "strict": "Reject callbacks without valid signature",
+    "permissive": "Accept callbacks without signature"
+  },
+  "payload": {
+    "type": "object",
+    "required": ["amount", "currency", "transactionId", "serviceCode", "status", "success", "orderId"],
+    "properties": {
+      "amount": { "type": "string", "description": "Invoice amount, 2 decimal places" },
+      "currency": { "type": "string", "description": "Currency code" },
+      "transactionId": { "type": "string", "description": "Initiator transaction ID" },
+      "serviceCode": { "type": "string", "description": "Merchant service code" },
+      "status": {
+        "type": "string",
+        "enum": ["FULFILLED", "UNFULFILLED_ERROR"]
+      },
+      "success": { "type": "boolean" },
+      "receiptNo": { "type": "string" },
+      "orderId": { "type": "string", "description": "Merchant order ID" },
+      "comment": { "type": "string" },
+      "callbackUrl": { "type": ["string", "null"], "description": "Redirect URL with query params" },
+      "customerReference": { "type": ["string", "null"] },
+      "paymentChannel": { "type": "string" },
+      "paymentChannelReference": { "type": "string" },
+      "transactionDate": { "type": "string", "format": "date-time" },
+      "app_id": { "type": "string", "description": "When app reference used" },
+      "payerName": { "type": "string" },
+      "payerNumber": { "type": "string" },
+      "paymentAccount": { "type": "string" }
+    }
+  },
+  "redirectUrlParams": {
+    "success": "status=0&transac_id={transactionId}&cust_ref={orderId}&pay_token={invoiceNum}",
+    "failure": "status=-1&cust_ref={orderId}&pay_token={invoiceNum}",
+    "cancelled": "status=-2&cust_ref={orderId}&pay_token={invoiceNum}"
+  }
+}

@@ -1,0 +1,16 @@
+name: kowri_pos_sdk
+description: Kowri WebPOS SDK for Flutter
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  crypto: ^3.0.0
+  http: ^1.1.0
+  uuid: ^4.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
